@@ -49,8 +49,8 @@ nav.drag i{z-index:1;pointer-events:none;scale:1.14 1.32;background:#ffffff14;bo
 <div class="row"><button id="del" style="color:var(--red)">Delete</button><span style="flex:1"></span><button id="cancel">Cancel</button><button id="save" class="pri">Save</button></div></dialog>
 <script>
 const $=id=>document.getElementById(id);
-const C={Food:'🍎',Transport:'🚗',Shopping:'🛍️',Entertainment:'🎬',Bills:'🧾',Other:'✨',Income:'💵'};
-const SPEND=Object.keys(C).slice(0,6);
+const C={Food:'🍎',Transport:'🚗',Gas:'⛽',Shopping:'🛍️',Entertainment:'🎬',Bills:'🧾',Other:'✨',Income:'💵'};
+const SPEND=Object.keys(C).filter(k=>k!=='Income');
 const PAGES={home:['Balance','M4 11l8-7 8 7v9h-5v-6H9v6H4z','Home'],categories:['Categories','M12 3a9 9 0 1 0 9 9h-9zM15 3.5V9h5.5A8 8 0 0 0 15 3.5z','Categories'],history:['History','M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01','History'],preferences:['Settings','M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6','Settings']};
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>iso(new Date()),month=()=>today().slice(0,7);
