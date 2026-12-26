@@ -36,6 +36,12 @@ nav a{-webkit-user-drag:none;text-shadow:0 0 6px var(--card)}
 nav i{transition:transform .45s cubic-bezier(.3,1.4,.5,1),scale .25s,background .25s}
 nav.drag i{z-index:1;pointer-events:none;scale:1.14 1.32;background:#ffffff14;box-shadow:0 6px 18px #00000030,inset 0 6px 10px -6px #fff,inset 0 -6px 10px -6px #fff,inset 6px 0 10px -6px #7ab8ff,inset -6px 0 10px -6px #ffb38a;transition:scale .25s,background .25s}
 :root[data-mode=dark] nav{background:linear-gradient(180deg,#77777f40,#1c1c1e40);border-color:#ffffff1f;box-shadow:0 12px 36px #000a,inset 0 8px 14px -10px #ffffffb3,inset 0 -8px 14px -10px #ffffff80}
+.g{background:linear-gradient(160deg,#ffffffb3,#ffffff66);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-color:#ffffff80;border-radius:24px;box-shadow:0 8px 28px #0000001a,inset 0 1px 1px #fff,inset 0 -8px 14px -10px #fff}
+:root[data-mode=dark] .g{background:linear-gradient(160deg,#5a5a6466,#24242866);border-color:#ffffff1f;box-shadow:0 8px 28px #0007,inset 0 1px 1px #ffffff33}
+body{background:radial-gradient(circle at 10% 15%,#007aff24,transparent 45%),radial-gradient(circle at 90% 75%,#af52de1f,transparent 45%),var(--bg)}
+h3{margin:4px 0 8px;font-size:17px}.av{width:52px;height:52px;border-radius:50%;background:#007aff26;color:var(--blue);display:grid;place-items:center;font-size:22px;font-weight:600;flex:none}
+.f{display:flex;align-items:center;gap:8px;margin:8px 0;padding:4px 8px 4px 14px;border-radius:16px;background:#7878801f;color:var(--ink);font-size:15px}.f span{flex:none}.f input,.f select{border:0;background:transparent;text-align:right;font-weight:600;flex:1}
+.wide{width:100%;margin-top:8px;padding:12px}.seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:99px;background:#7878801f}.seg button{border:0;background:transparent}.seg .sel{background:var(--card);box-shadow:0 3px 10px #00000026,inset 0 1px 1px #ffffff59}
 </style>
 <nav id="nav"></nav>
 <main tabindex="-1"><div id="note" role="status"></div><h1 id="h"></h1>
@@ -100,13 +106,18 @@ function render(){
   const groups={};f.forEach(t=>(groups[t.date===today()?'Today':t.date===iso(y)?'Yesterday':t.date>today()?'Upcoming':'Earlier']??=[]).push(t));
   $('ft').innerHTML=[['all','All'],['expense','Expenses'],['income','Income']].map(([k,n])=>`<button data-f="${k}" class="${k===ftype?'on':''}">${n}</button>`).join('');
   v.innerHTML=Object.entries(groups).map(([g,a])=>`<h2>${g}</h2><div class="card">${a.map(row).join('')}</div>`).join('')||'<p class="mute">Nothing matches these filters.</p>';
- }else v.innerHTML=`<div class="card"><label>Starting balance<input type="number" data-set="start" value="${s.start}"></label><label>Monthly budget goal<input type="number" min="0" data-set="budget" value="${s.budget}"></label><label>Currency symbol<input data-set="cur" maxlength="4" value="${esc(s.cur)}"></label></div>
- <div class="card"><b>Your account</b><p class="mute">${col?`Signed in${who?' as '+esc(who):''}. Your budget is private and saved to your Claude account.`:'Your budget is saved in this browser only. It can be lost if you clear browser data.'}</p></div>
- <div class="card"><b>Share Balance</b><p class="mute">Send this link. People see their own budget, not yours.</p><input id="link" readonly value="${LINK}" aria-label="App link" style="margin-bottom:8px"><button id="copy" class="pri">Copy link</button></div>
- <div class="card"><b>Add to Home Screen</b><p class="mute">On iPhone, open the link above in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome, tap the ⋮ menu, then Add to Home screen.</p></div>
- <div class="card"><label>Move the bottom bar up or down<input type="range" min="-120" max="120" step="4" id="adj" value="${getAdj()}"></label></div>
- <div class="card row"><span>Dark mode</span><button id="dark" aria-pressed="${s.dark}" class="${s.dark?'on':''}">${s.dark?'On':'Off'}</button></div>
- ${s.sample?`<div class="card"><p style="margin-top:0">You’re seeing sample data. Clearing it keeps anything you added yourself and resets the sample balance and limits.</p><button id="clear" style="color:var(--red)">Clear sample data</button></div>`:''}`;
+ }else{
+  const curs=[...new Set([s.cur,'$','€','£','¥','₹','C$'])];
+  const field=(id,label,val,type='text')=>`<label class="f"><span>${label}</span><input id="${id}" type="${type}" ${type==='number'?'inputmode="decimal"':''} value="${esc(val)}"></label>`;
+  v.innerHTML=`<div class="card g row" style="justify-content:flex-start"><span class="av">${esc((s.name||'?').trim().charAt(0).toUpperCase())}</span><span style="min-width:0;overflow-wrap:anywhere"><b>${esc(s.name||'Your name')}</b><br><span class="mute">${esc(s.email||'Saved on this phone only')}</span></span></div>
+ <div class="card g"><h3>Profile</h3>${field('pn','Name',s.name||'')}${field('pe','Email',s.email||'','email')}
+ <h3>Money</h3><p class="mute">The starting point your balance is calculated from.</p>${field('ps','Starting balance',s.start,'number')}${field('pb','Monthly budget',s.budget,'number')}
+ <label class="f"><span>Currency</span><select id="pc">${curs.map(c=>`<option ${c===s.cur?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+ <button id="keep" class="pri wide" disabled>Save changes</button></div>
+ <div class="card g"><h3>Appearance</h3><div class="seg"><button data-dk="0" class="${s.dark?'':'sel'}">☀︎ Light</button><button data-dk="1" class="${s.dark?'sel':''}">☾ Dark</button></div></div>
+ <div class="card g"><h3>Share Balance</h3><p class="mute">Send this link. People see their own budget, not yours.</p><input id="link" readonly value="${LINK}" aria-label="App link" style="margin-bottom:8px"><button id="copy" class="wide">Copy link</button></div>
+ ${s.sample?`<div class="card g"><h3>Data</h3><button id="clear" class="wide" style="color:var(--red)">Clear sample data</button></div>`:''}`;
+ }
 }
 function warn(m){$('note').textContent=m;$('note').style.display=m?'block':'none'}
 let who='';
@@ -208,6 +219,15 @@ bar_.onpointermove=e=>{if(bar_.classList.contains('drag'))bar_.style.setProperty
 bar_.onpointerup=e=>{bar_.classList.remove('drag');const i=Math.round(slot(e));bar_.style.setProperty('--i',i);location.hash=Object.keys(PAGES)[i]};
 bar_.onpointercancel=()=>{bar_.classList.remove('drag');render()};
 bar_.onclick=e=>{if(e.detail)e.preventDefault()};
+document.addEventListener('input',e=>{if(['pn','pe','ps','pb','pc'].includes(e.target.id))$('keep').disabled=false});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.dk){S().dark=b.dataset.dk==='1';saveCfg();document.activeElement.blur();render()}
+ else if(b.id==='keep'){
+  Object.assign(S(),{name:$('pn').value.trim(),email:$('pe').value.trim(),start:+$('ps').value||0,budget:Math.max(0,+$('pb').value||0),cur:$('pc').value});
+  saveCfg();document.activeElement.blur();render();
+ }
+});
 lift();
 init();
 </script>
